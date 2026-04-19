@@ -1,0 +1,37 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.10.0
+    container_name: k6-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus # Giữ lại data metrics giữa các lần restart
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml # báo Prometheus tự vào file cấu hình thường là mặc định của image để bắt đầu hoạt động
+      - --web.enable-remote-write-receiver # Bật để K6 đẩy metrics vào qua Remote Write
+      - --storage.tsdb.retention.time=30d # Giữ data 30 ngày
+    networks:
+      - test
+
+  grafana:
+    image: grafana/grafana:12.4.1
+    container_name: k6-grafana
+    ports:
+      - "4000:3000" # 4000 vì 3000 đã bị frontend-tmdt chiếm
+    environment:
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin # người dùng ẩn danh được cấp quyền Admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true # Chop phép ng dùng ẩn danh (Truy cập http://localhost:4000 không cần đăng nhập)
+      - GF_AUTH_BASIC_ENABLED=false # tắt form đăng nhập ko phải nhập con mẹ gì
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning # Auto cấu hình Data Source
+    depends_on:
+      - prometheus
+    networks:
+      - test
+
+volumes:
+  prometheus_data:
+
+networks:
+  test:
+    driver: bridge

@@ -1,0 +1,12 @@
+# Tự động cấu hình Prometheus Data Source cho Grafana (không cần vào UI add tay)
+# Khi khai báo Data Source là Prometheus, bạn đang nói với Grafana rằng: 
+# "Này Grafana, muốn vẽ biểu đồ thì anh hãy chui vào lấy dữ liệu ở chỗ thằng Prometheus nhé!"
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://k6-prometheus:9090
+    isDefault: true
+    editable: true
